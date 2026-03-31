@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stefano Gallio — Candidate Dashboard · Bending Spoons</title>
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0B0D12;
+  --bg2:       #10131A;
+  --bg3:       #14181F;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --text:      #F3F5F7;
+  --text2:     #9AA4B2;
+  --text3:     #5C6470;
+  --blue:      #4DA3FF;
+  --blue-dim:  rgba(77,163,255,0.12);
+  --green:     #22C55E;
+  --green-dim: rgba(34,197,94,0.12);
+  --teal:      #14B8A6;
+  --amber:     #F59E0B;
+  --amber-dim: rgba(245,158,11,0.12);
+  --radius:    10px;
+  --radius-lg: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 56px;
+  background: rgba(11,13,18,0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-size: 13px; font-weight: 600; letter-spacing: .04em;
+  color: var(--text2);
+}
+.nav-logo span { color: var(--blue); }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a {
+  font-size: 13px; color: var(--text2); text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-badge {
+  font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  padding: 3px 10px; border-radius: 20px;
+  background: var(--blue-dim); color: var(--blue);
+  border: 1px solid rgba(77,163,255,0.25);
+}
+
+/* ============================================================
+   LAYOUT UTILITIES
+   ============================================================ */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+section { padding: 96px 0; border-bottom: 1px solid var(--border); }
+section:last-of-type { border-bottom: none; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: 28px; font-weight: 700; letter-spacing: -.02em;
+  color: var(--text); margin-bottom: 8px; line-height: 1.25;
+}
+.section-sub {
+  font-size: 15px; color: var(--text2); max-width: 540px; line-height: 1.65;
+}
+
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  letter-spacing: .05em; padding: 3px 9px; border-radius: 20px;
+}
+.tag-blue  { background: var(--blue-dim);  color: var(--blue);  border: 1px solid rgba(77,163,255,.2); }
+.tag-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
+.tag-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,.2); }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero {
+  padding: 160px 0 96px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 28px;
+}
+.hero-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; } 50% { opacity: .4; }
+}
+.hero-title {
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800; letter-spacing: -.03em; line-height: 1.1;
+  color: var(--text); max-width: 820px; margin-bottom: 24px;
+}
+.hero-title em { font-style: normal; color: var(--blue); }
+.hero-sub {
+  font-size: 16px; color: var(--text2); max-width: 580px;
+  line-height: 1.7; margin-bottom: 40px;
+}
+.hero-sub strong { color: var(--text); font-weight: 600; }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 56px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: all .2s; border: none;
+}
+.btn-primary {
+  background: var(--blue); color: #000;
+}
+.btn-primary:hover { background: #6db8ff; }
+.btn-ghost {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+
+.hero-stats {
+  display: flex; gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg2);
+  overflow: hidden; max-width: 680px;
+}
+.hero-stat {
+  flex: 1; padding: 20px 24px;
+  border-right: 1px solid var(--border);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat-num {
+  font-size: 26px; font-weight: 800; letter-spacing: -.03em;
+  color: var(--text); line-height: 1;
+}
+.hero-stat-num.blue  { color: var(--blue); }
+.hero-stat-num.green { color: var(--green); }
+.hero-stat-num.amber { color: var(--amber); }
+.hero-stat-label {
+  font-size: 11px; color: var(--text3); margin-top: 4px;
+  font-weight: 500; letter-spacing: .03em;
+}
+
+/* ============================================================
+   FIT SNAPSHOT
+   ============================================================ */
+.fit-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-top: 40px;
+}
+.fit-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+  transition: border-color .2s, transform .2s;
+  cursor: default;
+}
+.fit-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+}
+.fit-card-icon {
+  font-size: 20px; margin-bottom: 14px;
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.fit-card-icon.blue  { background: var(--blue-dim); }
+.fit-card-icon.green { background: var(--green-dim); }
+.fit-card-icon.amber { background: var(--amber-dim); }
+.fit-card-icon.teal  { background: rgba(20,184,166,.12); }
+.fit-card-label {
+  font-size: 13px; font-weight: 700; color: var(--text);
+  margin-bottom: 6px;
+}
+.fit-card-desc {
+  font-size: 13px; color: var(--text2); line-height: 1.55;
+  margin-bottom: 12px;
+}
+.fit-card-proof {
+  font-size: 12px; color: var(--text3); line-height: 1.5;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
+
+/* Score bars */
+.score-bars { margin-top: 48px; }
+.score-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.score-row:last-child { border-bottom: none; }
+.score-name { width: 180px; font-size: 13px; color: var(--text2); font-weight: 500; flex-shrink: 0; }
+.score-track {
+  flex: 1; height: 6px; background: rgba(255,255,255,.07);
+  border-radius: 3px; overflow: hidden;
+}
+.score-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.score-fill.blue  { background: var(--blue); }
+.score-fill.green { background: var(--green); }
+.score-fill.amber { background: var(--amber); }
+.score-fill.teal  { background: var(--teal); }
+.score-val { width: 36px; text-align: right; font-size: 12px; color: var(--text3); font-weight: 600; }
+
+/* ============================================================
+   IMPACT METRICS
+   ============================================================ */
+.metrics-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-top: 40px;
+}
+.metric-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px 20px;
+  transition: border-color .2s;
+}
+.metric-card:hover { border-color: var(--border2); }
+.metric-num {
+  font-size: 36px; font-weight: 800; letter-spacing: -.04em;
+  line-height: 1; margin-bottom: 4px;
+}
+.metric-unit { font-size: 18px; }
+.metric-label {
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  margin-bottom: 10px;
+}
+.metric-caption {
+  font-size: 12px; color: var(--text3); line-height: 1.5;
+  padding-top: 10px; border-top: 1px solid var(--border);
+}
+
+/* ============================================================
+   WHY / ALIGNMENT
+   ============================================================ */
+.align-tabs {
+  display: flex; gap: 0; margin-bottom: 32px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg2); overflow: hidden; width: fit-content;
+}
+.align-tab {
+  padding: 9px 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; color: var(--text3);
+  background: transparent; border: none;
+}
+.align-tab.active { background: rgba(77,163,255,.15); color: var(--blue); }
+
+.align-rows { display: flex; flex-direction: column; gap: 0; }
+.align-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  margin-bottom: 10px;
+}
+.align-cell {
+  padding: 18px 22px; font-size: 13px; line-height: 1.55;
+}
+.align-cell-left {
+  background: var(--bg2); color: var(--text2);
+  border-right: 1px solid var(--border);
+}
+.align-cell-left strong { display: block; font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+.align-cell-right {
+  background: var(--bg3); color: var(--text);
+}
+.align-cell-right strong { display: block; font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* ============================================================
+   SALES & GROWTH
+   ============================================================ */
+.funnel-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0; margin: 40px 0; max-width: 460px;
+}
+.funnel-step {
+  width: 100%; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  border-radius: 8px; margin-bottom: 4px;
+  position: relative;
+}
+.funnel-step::after {
+  content: '↓'; position: absolute; bottom: -16px; left: 50%;
+  transform: translateX(-50%); font-size: 12px; color: var(--text3);
+}
+.funnel-step:last-child::after { display: none; }
+.funnel-badge { font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+
+.strengths-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px; margin-top: 32px;
+}
+.strength-item {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  font-size: 13px; color: var(--text2);
+  display: flex; align-items: flex-start; gap: 10px;
+  transition: border-color .2s;
+}
+.strength-item:hover { border-color: var(--border2); color: var(--text); }
+.strength-icon { color: var(--green); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.strength-text strong { display: block; color: var(--text); font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+
+.sales-narrative {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px 32px;
+  font-size: 14px; color: var(--text2); line-height: 1.75;
+  margin-top: 32px; max-width: 720px;
+}
+.sales-narrative strong { color: var(--text); }
+
+/* ============================================================
+   WORKING STYLE
+   ============================================================ */
+.ops-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px; margin-top: 40px;
+}
+.ops-item {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px;
+  transition: border-color .2s, transform .2s;
+}
+.ops-item:hover { border-color: var(--border2); transform: translateY(-2px); }
+.ops-step {
+  font-size: 10px; font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 10px;
+}
+.ops-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ops-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+/* ============================================================
+   SIGNAL VS NOISE
+   ============================================================ */
+.sniff-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 40px;
+}
+.sniff-col {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.sniff-header {
+  padding: 14px 20px; font-size: 11px; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.sniff-header.noise { color: var(--text3); background: rgba(255,255,255,.02); }
+.sniff-header.signal { color: var(--blue); background: var(--blue-dim); }
+.sniff-list { list-style: none; padding: 0; }
+.sniff-list li {
+  padding: 12px 20px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.sniff-list li:last-child { border-bottom: none; }
+.sniff-list.noise li { color: var(--text3); }
+.sniff-list.signal li { color: var(--text2); }
+.sniff-icon { flex-shrink: 0; font-size: 13px; }
+
+/* ============================================================
+   EDUCATION
+   ============================================================ */
+.edu-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px; margin-top: 40px;
+}
+.edu-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+  transition: border-color .2s;
+}
+.edu-card:hover { border-color: var(--border2); }
+.edu-degree {
+  font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px;
+}
+.edu-school { font-size: 13px; color: var(--text2); margin-bottom: 12px; }
+.edu-note { font-size: 12px; color: var(--text3); line-height: 1.5; }
+.edu-badge {
+  display: inline-block; margin-top: 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: .05em;
+  padding: 3px 10px; border-radius: 20px;
+  background: var(--amber-dim); color: var(--amber);
+  border: 1px solid rgba(245,158,11,.2);
+}
+
+/* ============================================================
+   FORMAT NOTE
+   ============================================================ */
+.format-note {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px 26px;
+  font-size: 13px; color: var(--text3); line-height: 1.65;
+  display: flex; gap: 14px; align-items: flex-start;
+  max-width: 680px; margin-top: 0;
+}
+.format-note-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.format-note strong { color: var(--text2); }
+
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+#cta {
+  text-align: center; padding: 96px 0 80px;
+  border-bottom: none;
+}
+.cta-title {
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 800; letter-spacing: -.025em; color: var(--text);
+  max-width: 640px; margin: 0 auto 16px; line-height: 1.2;
+}
+.cta-sub {
+  font-size: 15px; color: var(--text2); max-width: 480px;
+  margin: 0 auto 36px; line-height: 1.7;
+}
+.cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-green {
+  background: var(--green); color: #000;
+}
+.btn-green:hover { background: #4ade80; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  font-size: 12px; color: var(--text3);
+}
+.footer-left { display: flex; flex-direction: column; gap: 3px; }
+.footer-right { display: flex; gap: 20px; }
+.footer-right a { color: var(--text3); text-decoration: none; transition: color .2s; }
+.footer-right a:hover { color: var(--text2); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .container { padding: 0 20px; }
+  section { padding: 72px 0; }
+  #hero { padding: 120px 0 72px; }
+  .hero-stats { flex-direction: column; }
+  .hero-stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .hero-stat:last-child { border-bottom: none; }
+  .align-row { grid-template-columns: 1fr; }
+  .align-cell-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .sniff-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<nav>
+  <div class="nav-logo">Stefano Gallio &nbsp;·&nbsp; <span>Bending Spoons</span> Application</div>
+  <ul class="nav-links">
+    <li><a href="#fit">Fit</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#alignment">Alignment</a></li>
+    <li><a href="#growth">Growth</a></li>
+    <li><a href="#style">Operating Style</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <span class="nav-badge">Sales & Account Manager</span>
+</nav>
+
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section id="hero">
+  <div class="container">
+
+    <div class="hero-eyebrow">
+      <div class="hero-dot"></div>
+      Candidate Dashboard &nbsp;/&nbsp; B2B Sales &amp; Growth
+    </div>
+
+    <h1 class="hero-title">
+      Stefano Gallio —<br/>
+      applying for <em>Sales & Account Manager</em> at Bending Spoons
+    </h1>
+
+    <p class="hero-sub">
+      Instead of a cover letter, a structured overview of background, evidence, and fit.<br/>
+      <strong>The format is intentional:</strong> clarity and rigour matter more than length.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#fit" class="btn btn-primary" onclick="document.getElementById('fit').scrollIntoView({behavior:'smooth'}); return false;">↓ View fit</a>
+      <a href="#impact" class="btn btn-ghost" onclick="document.getElementById('impact').scrollIntoView({behavior:'smooth'}); return false;">Explore impact</a>
+      <a href="#growth" class="btn btn-ghost" onclick="document.getElementById('growth').scrollIntoView({behavior:'smooth'}); return false;">See growth potential</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num blue" data-target="50" data-suffix="+">0</div>
+        <div class="hero-stat-label">Gen AI trainings delivered</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num green" data-target="400" data-suffix="+">0</div>
+        <div class="hero-stat-label">Leads generated</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num amber" data-target="70" data-suffix="+">0</div>
+        <div class="hero-stat-label">Innovation workshops run</div>
+      </div>
+    </div>
+
+    <!-- Format note -->
+    <div style="margin-top: 40px;">
+      <div class="format-note">
+        <div class="format-note-icon">ℹ</div>
+        <div>
+          <strong>Why a dashboard instead of a cover letter?</strong> Bending Spoons values structured thinking and measurable execution. This format tries to reflect those priorities — concrete evidence over self-description, organised for quick review.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FIT SNAPSHOT
+     ============================================================ -->
+<section id="fit">
+  <div class="container">
+
+    <div class="section-label">Fit Assessment</div>
+    <h2 class="section-title">Where the profile maps to the role</h2>
+    <p class="section-sub">Four dimensions Bending Spoons consistently signals. Four areas where there is direct, verifiable evidence.</p>
+
+    <div class="fit-grid">
+      <div class="fit-card">
+        <div class="fit-card-icon blue">🧠</div>
+        <div class="fit-card-label">Reasoning Ability</div>
+        <div class="fit-card-desc">Turns ambiguous client problems into structured, communicable frameworks.</div>
+        <div class="fit-card-proof">Delivered 8+ AI use-case identification projects — moving from open-ended briefs to decision-ready recommendations across four countries.</div>
+      </div>
+      <div class="fit-card">
+        <div class="fit-card-icon amber">⚡</div>
+        <div class="fit-card-label">Drive</div>
+        <div class="fit-card-desc">Operates with urgency in parallel tracks — training, business development, analytics.</div>
+        <div class="fit-card-proof">Ran 70+ facilitated workshops and 60+ demo calls while completing an MSc with 110 cum laude honours.</div>
+      </div>
+      <div class="fit-card">
+        <div class="fit-card-icon green">🤝</div>
+        <div class="fit-card-label">Team Spirit</div>
+        <div class="fit-card-desc">Cross-functional by default — aligns commercial and operational teams around shared outcomes.</div>
+        <div class="fit-card-proof">Built a Lean real-time dashboard at Dental Art to bridge the gap between the commercial office and production floor.</div>
+      </div>
+      <div class="fit-card">
+        <div class="fit-card-icon teal">🤖</div>
+        <div class="fit-card-label">AI-Native Execution</div>
+        <div class="fit-card-desc">Not just familiar with AI tools — deploys them at scale for real client outcomes.</div>
+        <div class="fit-card-proof">50+ Gen AI trainings across consumer goods, fashion, luxury — in Italy, UK, Switzerland, Singapore.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     IMPACT METRICS
+     ============================================================ -->
+<section id="impact">
+  <div class="container">
+
+    <div class="section-label">Demonstrated Output</div>
+    <h2 class="section-title">Quantified impact, early in the career</h2>
+    <p class="section-sub">Numbers that translate directly to commercial value: client exposure, pipeline discipline, scalable learning, and structured experimentation.</p>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-num blue"><span class="counter" data-target="50" data-suffix="+">0</span></div>
+        <div class="metric-label">Gen AI trainings delivered</div>
+        <div class="metric-caption">Customer-facing communication at scale — across four countries, multiple industries.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num teal"><span class="counter" data-target="8" data-suffix="+">0</span></div>
+        <div class="metric-label">AI use-case projects</div>
+        <div class="metric-caption">Structured experimentation: identify, scope, validate, and recommend AI applications for clients.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num amber"><span class="counter" data-target="70" data-suffix="+">0</span></div>
+        <div class="metric-label">Innovation workshops</div>
+        <div class="metric-caption">Facilitated co-creation with senior stakeholders — agenda design, facilitation, and output synthesis.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num green"><span class="counter" data-target="400" data-suffix="+">0</span></div>
+        <div class="metric-label">Leads generated</div>
+        <div class="metric-caption">Sales discipline: prospecting, CRM management (HubSpot), and pipeline building from cold to warm.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num blue"><span class="counter" data-target="60" data-suffix="+">0</span></div>
+        <div class="metric-label">Product/demo calls</div>
+        <div class="metric-caption">Consultative selling loops: pitch, handle objections, learn, iterate — fast feedback cycles.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     ALIGNMENT / WHY BENDING SPOONS
+     ============================================================ -->
+<section id="alignment">
+  <div class="container">
+
+    <div class="section-label">Culture Fit</div>
+    <h2 class="section-title">What Bending Spoons values — and how Stefano already works</h2>
+    <p class="section-sub">This is not a list of aspirations. It is a mapping of verifiable working behaviours to stated cultural signals.</p>
+
+    <div style="margin-top: 36px;">
+      <div class="align-rows" id="alignRows">
+
+        <div class="align-row">
+          <div class="align-cell align-cell-left">
+            <strong>Bending Spoons</strong>
+            AI deeply integrated into how we operate — not as a feature, as a foundation.
+          </div>
+          <div class="align-cell align-cell-right">
+            <strong>Stefano</strong>
+            Delivered 50+ Gen AI trainings and 8+ prompt engineering projects. Uses ChatGPT, Gemini, Copilot, and Midjourney daily for structured work output.
+          </div>
+        </div>
+
+        <div class="align-row">
+          <div class="align-cell align-cell-left">
+            <strong>Bending Spoons</strong>
+            Small, talent-dense teams. High ownership from day one. Low hierarchy.
+          </div>
+          <div class="align-cell align-cell-right">
+            <strong>Stefano</strong>
+            At Rocket Dreams, owned the full prospecting cycle — from lead generation to demo calls — without a dedicated sales team structure around him.
+          </div>
+        </div>
+
+        <div class="align-row">
+          <div class="align-cell align-cell-left">
+            <strong>Bending Spoons</strong>
+            Extreme effectiveness. We do more with less. Rigour over noise.
+          </div>
+          <div class="align-cell align-cell-right">
+            <strong>Stefano</strong>
+            Built a real-time dynamic dashboard at Dental Art applying Lean principles — aligning commercial and production data into one shared view, reducing misalignment.
+          </div>
+        </div>
+
+        <div class="align-row">
+          <div class="align-cell align-cell-left">
+            <strong>Bending Spoons</strong>
+            Startup urgency with long-term thinking. We are building for decades.
+          </div>
+          <div class="align-cell align-cell-right">
+            <strong>Stefano</strong>
+            Consulting speed (tight timelines, senior client exposure) combined with a BD foundation built for pipeline compounding, not one-off wins.
+          </div>
+        </div>
+
+        <div class="align-row">
+          <div class="align-cell align-cell-left">
+            <strong>Bending Spoons</strong>
+            Reasoning ability is the foundation. We hire for cognitive quality, not credentials.
+          </div>
+          <div class="align-cell align-cell-right">
+            <strong>Stefano</strong>
+            MSc 110 cum laude. Visiting researcher at Lincoln Business School. Structured use-case analysis methodology applied across 4 countries and 8+ projects.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SALES & GROWTH POTENTIAL
+     ============================================================ -->
+<section id="growth">
+  <div class="container">
+
+    <div class="section-label">Commercial Readiness</div>
+    <h2 class="section-title">Sales &amp; growth potential</h2>
+    <p class="section-sub">Stefano is not a traditional enterprise sales rep. He is a better early bet: an analytical operator who understands client incentives, communicates with precision, and builds pipeline from first principles.</p>
+
+    <!-- Funnel -->
+    <div class="funnel-wrap">
+      <div class="funnel-step" style="background: rgba(77,163,255,.1); border: 1px solid rgba(77,163,255,.2);">
+        <span>Identify the decision-maker</span>
+        <span class="funnel-badge tag tag-blue">Research + structure</span>
+      </div>
+      <div class="funnel-step" style="background: rgba(77,163,255,.07); border: 1px solid rgba(77,163,255,.15);">
+        <span>Build the case clearly</span>
+        <span class="funnel-badge tag tag-blue">Consulting framing</span>
+      </div>
+      <div class="funnel-step" style="background: rgba(20,184,166,.08); border: 1px solid rgba(20,184,166,.2);">
+        <span>Communicate the value</span>
+        <span class="funnel-badge tag tag-green" style="color:var(--teal); background:rgba(20,184,166,.12); border-color:rgba(20,184,166,.3);">60+ demo calls</span>
+      </div>
+      <div class="funnel-step" style="background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.2);">
+        <span>Close and expand</span>
+        <span class="funnel-badge tag tag-green">400+ leads built</span>
+      </div>
+      <div class="funnel-step" style="background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.2);">
+        <span>Iterate from feedback</span>
+        <span class="funnel-badge tag tag-amber">AI-accelerated loops</span>
+      </div>
+    </div>
+
+    <!-- Strengths -->
+    <div class="strengths-grid">
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Pipeline discipline</strong>
+          400+ leads via HubSpot. Prospecting is not abstract — it is a structured practice.
+        </div>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Product storytelling</strong>
+          60+ product showcasing calls. Explains complex tech simply, for business buyers.
+        </div>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Consultative positioning</strong>
+          Accenture-trained. Listens for the problem before selling the solution.
+        </div>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Senior client access</strong>
+          Presented to decision-makers across global enterprise clients — not just junior contacts.
+        </div>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Ambiguity → action</strong>
+          Comfortable in ambiguity. Strongest when turning complexity into action.
+        </div>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">→</div>
+        <div class="strength-text">
+          <strong>Learning velocity</strong>
+          Built in environments where learning speed matters. Adapts tools and approach per context.
+        </div>
+      </div>
+    </div>
+
+    <div class="sales-narrative">
+      The combination of <strong>consulting rigour, hands-on business development, and AI fluency</strong> is strategically relevant for Bending Spoons' B2B growth model. Enterprise buyers need a counterpart who understands their problems, speaks in outcomes, and moves fast. Stefano has been trained across all three vectors — not in theory, but through direct client exposure across four countries, multiple verticals, and varied commercial contexts.
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SIGNAL VS NOISE
+     ============================================================ -->
+<section id="signal">
+  <div class="container">
+
+    <div class="section-label">Signal vs Noise</div>
+    <h2 class="section-title">What stands out — an honest read</h2>
+    <p class="section-sub">Not every profile has the same combination. The intersection of AI delivery, business development, and structured thinking at this career stage is relatively uncommon.</p>
+
+    <div class="sniff-grid">
+      <div class="sniff-col">
+        <div class="sniff-header noise">⚠ What this profile is not</div>
+        <ul class="sniff-list noise">
+          <li><span class="sniff-icon">–</span>A traditional enterprise sales background</li>
+          <li><span class="sniff-icon">–</span>Years of quota-carrying experience</li>
+          <li><span class="sniff-icon">–</span>Deep sector specialisation in any one vertical</li>
+          <li><span class="sniff-icon">–</span>A finished product — still early career</li>
+        </ul>
+      </div>
+      <div class="sniff-col">
+        <div class="sniff-header signal">✦ What is genuinely there</div>
+        <ul class="sniff-list signal">
+          <li><span class="sniff-icon" style="color:var(--blue)">+</span>AI delivery at scale across 4 countries, enterprise clients</li>
+          <li><span class="sniff-icon" style="color:var(--blue)">+</span>Full BD cycle hands-on: prospecting, CRM, demo, pipeline</li>
+          <li><span class="sniff-icon" style="color:var(--blue)">+</span>Client-facing credibility at senior level, multi-sector</li>
+          <li><span class="sniff-icon" style="color:var(--blue)">+</span>Strong analytical foundation with applied research experience</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     WORKING STYLE
+     ============================================================ -->
+<section id="style">
+  <div class="container">
+
+    <div class="section-label">Operating Model</div>
+    <h2 class="section-title">How Stefano actually works</h2>
+    <p class="section-sub">Not a list of traits. A description of repeatable behaviours, observed across consulting, business development, and facilitation contexts.</p>
+
+    <div class="ops-grid">
+      <div class="ops-item">
+        <div class="ops-step">Step 01</div>
+        <div class="ops-title">Understand the problem quickly</div>
+        <div class="ops-desc">Engages clients and stakeholders to extract signal from noise before proposing anything. Structured listening, not fast opinions.</div>
+      </div>
+      <div class="ops-item">
+        <div class="ops-step">Step 02</div>
+        <div class="ops-title">Structure the opportunity</div>
+        <div class="ops-desc">Frames ambiguous briefs as scoped problems with clear hypotheses. 8+ use-case identification projects across enterprise contexts.</div>
+      </div>
+      <div class="ops-item">
+        <div class="ops-step">Step 03</div>
+        <div class="ops-title">Engage stakeholders clearly</div>
+        <div class="ops-desc">Communicates with precision — whether facilitating 70+ workshops, running 60+ demo calls, or briefing senior decision-makers.</div>
+      </div>
+      <div class="ops-item">
+        <div class="ops-step">Step 04</div>
+        <div class="ops-title">Leverage AI to accelerate execution</div>
+        <div class="ops-desc">Uses Gen AI tools not as a novelty but as a core execution layer — for research, structuring, communication, and iteration speed.</div>
+      </div>
+      <div class="ops-item">
+        <div class="ops-step">Step 05</div>
+        <div class="ops-title">Turn feedback into iteration</div>
+        <div class="ops-desc">Treats every client interaction as a data point. Adjusts approach, messaging, and tools based on what works — fast feedback loops.</div>
+      </div>
+      <div class="ops-item">
+        <div class="ops-step">Step 06</div>
+        <div class="ops-title">Raise the quality bar</div>
+        <div class="ops-desc">MSc 110 cum laude. Lean dashboard. Multi-country delivery. Quality is not a final check — it is embedded in the process.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     EDUCATION
+     ============================================================ -->
+<section id="education">
+  <div class="container">
+
+    <div class="section-label">Academic Foundation</div>
+    <h2 class="section-title">Education as evidence of discipline</h2>
+    <p class="section-sub">Credentials matter less than what they proxy: curiosity, rigour, and the capacity for sustained high performance over time.</p>
+
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="edu-degree">MSc · Management of Innovation &amp; Entrepreneurship</div>
+        <div class="edu-school">Università degli Studi di Milano</div>
+        <div class="edu-note">Focus on innovation strategy, entrepreneurship, and technology management. Graduating with highest honours signals consistent performance across analytical and applied disciplines.</div>
+        <div class="edu-badge">110 cum laude</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">Visiting Researcher</div>
+        <div class="edu-school">Lincoln Business School, UK</div>
+        <div class="edu-note">International research exposure — adapts quickly across academic and professional environments. Signals intellectual curiosity beyond the home institution.</div>
+        <div class="edu-badge" style="background:rgba(77,163,255,.1); color:var(--blue); border-color:rgba(77,163,255,.2);">International</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">BSc · Business Administration</div>
+        <div class="edu-school">Università di Verona</div>
+        <div class="edu-note">Strong quantitative and business foundation. RStudio and Patstat fluency reflects genuine analytical training, not surface-level exposure.</div>
+        <div class="edu-badge" style="background:rgba(20,184,166,.1); color:var(--teal); border-color:rgba(20,184,166,.2);">Analytical foundation</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FINAL CTA
+     ============================================================ -->
+<section id="cta">
+  <div class="container">
+
+    <div class="section-label" style="text-align:center;">Ready to connect</div>
+    <h2 class="cta-title">Interested in the role and genuinely aligned with how Bending Spoons operates.</h2>
+    <p class="cta-sub">Steep learning curves, high standards, and environments where performance compounds — that is where I want to grow. Happy to talk through any of this in more depth.</p>
+
+    <div class="cta-btns">
+      <a href="mailto:s.gallio@outlook.it" class="btn btn-green">Get in touch →</a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-left">
+    <span style="color: var(--text2); font-weight: 600;">Stefano Gallio</span>
+    <span>Management Consultant · AI Practitioner · B2B Growth</span>
+    <span>Milan, Italy &nbsp;·&nbsp; Italian (native) &nbsp;·&nbsp; English (fluent)</span>
+  </div>
+  <div class="footer-right">
+    <a href="mailto:s.gallio@outlook.it">Email</a>
+    <a href="#">LinkedIn</a>
+    <a href="#">CV</a>
+    <span style="color: var(--text3);">Built as a candidacy artefact · 2025</span>
+  </div>
+</footer>
+
+
+<!-- ============================================================
+     JAVASCRIPT: Counters + Score bars + Scroll animations
+     ============================================================ -->
+<script>
+/* ---- Animated counters ---- */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1400;
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.floor(ease * target) + suffix;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---- Score bar animation ---- */
+function animateScoreBars() {
+  document.querySelectorAll('.score-fill').forEach(bar => {
+    bar.style.width = bar.dataset.width;
+  });
+}
+
+/* ---- IntersectionObserver for all animated elements ---- */
+const observed = new Set();
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !observed.has(entry.target)) {
+      observed.add(entry.target);
+      const el = entry.target;
+
+      // Counters
+      if (el.classList.contains('counter') || el.dataset.target) {
+        animateCounter(el);
+      }
+
+      // Score bars (trigger when the section enters)
+      if (el.id === 'scoreBars') {
+        setTimeout(animateScoreBars, 200);
+      }
+    }
+  });
+}, { threshold: 0.25 });
+
+// Observe counter elements
+document.querySelectorAll('.counter, [data-target]').forEach(el => io.observe(el));
+
+// Observe score bars section
+const sb = document.getElementById('scoreBars');
+if (sb) io.observe(sb);
+
+/* ---- Smooth card entrance ---- */
+const fadeObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fit-card, .metric-card, .ops-item, .edu-card, .strength-item').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(18px)';
+  el.style.transition = `opacity .5s ease ${i * 0.06}s, transform .5s ease ${i * 0.06}s, border-color .2s`;
+  fadeObs.observe(el);
+});
+</script>
+
+</body>
+</html>
